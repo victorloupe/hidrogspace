@@ -1135,10 +1135,24 @@ body {
 
 /* ══ PÁGINAS QUE OCUPAM A TELA INTEIRA (Relatório / Produtos) ══
    A página não rola; só a lista dentro do card rola, com o cabeçalho fixo. */
+/* A tela inicial tem mais coisas em cima; só encaixa em telas com 820px+ de altura */
+@media screen and (min-width: 769px) and (min-height: 820px) {
+  html:has(body.page-home) { overflow: hidden; scrollbar-gutter: auto; }
+  body.page-home { height: 100vh; height: 100dvh; overflow: hidden; }
+  body.page-home .wrap {
+    height: 100vh; height: 100dvh;
+    display: flex; flex-direction: column;
+    padding-bottom: 20px;
+  }
+}
+@media screen and (max-height: 819px) {
+  body.page-home .home-tables .dashboard-table-container { flex: none !important; min-height: 280px !important; overflow: visible !important; }
+  body.page-home .home-tables > [class*="col"] { height: auto !important; }
+}
 @media screen and (min-width: 769px) and (min-height: 640px) {
-  html:has(body.page-fit) { overflow: hidden; scrollbar-gutter: auto; }
-  body.page-fit { height: 100vh; height: 100dvh; overflow: hidden; }
-  body.page-fit .wrap {
+  html:has(body.page-fit:not(.page-home)) { overflow: hidden; scrollbar-gutter: auto; }
+  body.page-fit:not(.page-home) { height: 100vh; height: 100dvh; overflow: hidden; }
+  body.page-fit:not(.page-home) .wrap {
     height: 100vh; height: 100dvh;
     display: flex; flex-direction: column;
     padding-bottom: 20px;
@@ -1154,6 +1168,15 @@ body {
   /* linhas um pouco mais compactas para a página caber sem rolar */
   body.page-fit .dashboard-table-container td { padding-top: 7px; padding-bottom: 7px; }
   body.page-fit .dashboard-table-container .btn-table-action { width: 30px; height: 30px; }
+  /* Tela inicial: só a faixa das tabelas estica; o resto fica do tamanho natural */
+  body.page-home .wrap > .home-tables { flex: 1 1 auto; min-height: 0; margin-bottom: 0; }
+  body.page-home .home-tables > [class*="col"] { min-height: 0; height: 100%; display: flex; }
+  body.page-home .home-tables .card { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+  body.page-home .home-tables .card-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  body.page-home .home-actions .card-body { padding: 10px 16px; }
+  body.page-home .home-actions .kpi-icon { width: 44px !important; height: 44px !important; font-size: 1.2rem !important; }
+  body.page-home .home-top, body.page-home .home-actions { margin-bottom: 12px !important; }
+
   body.page-fit .dashboard-table-container thead th {
     position: sticky; top: 0; z-index: 2;
     box-shadow: inset 0 -1px 0 #e2e8f0;
