@@ -1464,17 +1464,14 @@ function injectNavbar(activePage) {
     { key: 'produtos',  href: 'produtos.html',  icon: 'fa-box-open',    label: 'Produtos' }
   ];
 
-  var collapsed = false;
-  try { collapsed = localStorage.getItem('sbCollapsed') === '1'; } catch (e) {}
   document.body.classList.add('has-sidebar');
-  document.body.classList.toggle('sb-collapsed', collapsed);
 
   var links = items.map(function (it) {
     var active = it.key === activePage;
     return '<a class="sb-link' + (active ? ' active' : '') + '" href="' + it.href + '"' +
       (it.id ? ' id="' + it.id + '"' : '') +
       (active ? ' aria-current="page"' : '') +
-      ' data-label="' + it.label + '">' +
+      '>' +
       '<i class="fa-solid ' + it.icon + ' fa-fw"></i>' +
       '<span class="sb-text">' + it.label + '</span>' +
       '<span class="sb-short">' + (it.short || it.label) + '</span></a>';
@@ -1488,34 +1485,15 @@ function injectNavbar(activePage) {
     '<div class="sb-top">' +
       '<a href="index.html" class="sb-brand" aria-label="Hidro G - Início">' +
         '<img src="logohidrog.png" alt="Hidro G" class="sb-logo-full">' +
-        '<img src="logohidrog.png" alt="Hidro G" class="sb-logo-mini">' +
       '</a>' +
     '</div>' +
-    '<button type="button" class="sb-toggle" id="sbToggle" aria-label="Recolher menu" title="Recolher menu">' +
-      '<i class="fa-solid fa-chevron-left"></i></button>' +
     '<nav class="sb-nav">' + links + '</nav>' +
     '<div class="sb-bottom">' +
-      '<button type="button" class="sb-link sb-logout" onclick="logout()" data-label="Sair">' +
+      '<button type="button" class="sb-link sb-logout" onclick="logout()">' +
         '<i class="fa-solid fa-right-from-bracket fa-fw"></i><span class="sb-text">Sair</span><span class="sb-short">Sair</span></button>' +
     '</div>';
   document.body.insertBefore(nav, document.body.firstChild);
 
-  var btn = nav.querySelector('#sbToggle');
-  function syncToggle() {
-    var c = document.body.classList.contains('sb-collapsed');
-    btn.setAttribute('aria-label', c ? 'Expandir menu' : 'Recolher menu');
-    btn.title = c ? 'Expandir menu' : 'Recolher menu';
-  }
-  syncToggle();
-  btn.addEventListener('click', function () {
-    var c = document.body.classList.toggle('sb-collapsed');
-    try { localStorage.setItem('sbCollapsed', c ? '1' : '0'); } catch (e) {}
-    syncToggle();
-  });
-  // Ativa as transições só depois do primeiro desenho (evita animação ao carregar)
-  requestAnimationFrame(function () { requestAnimationFrame(function () {
-    document.body.classList.add('sb-ready');
-  }); });
 }
 
 /* ── Integração com WhatsApp ───────────────────────────── */
