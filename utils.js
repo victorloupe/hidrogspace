@@ -1452,40 +1452,70 @@ async function gerarProximoNumeroOrcamento() {
   return prefix + ('000' + nextSeq).slice(-3);
 }
 
-/* Navbar Dinâmica e Padronizada */
+/* Menu lateral (sidebar) dinâmico e padronizado */
 function injectNavbar(activePage) {
-  var header = document.getElementById('siteHeader') || document.querySelector('.site-header');
-  if (!header) {
-    header = document.createElement('header');
-    header.id = 'siteHeader';
-    header.className = 'site-header navbar navbar-expand-md navbar-light no-print';
-    document.body.insertBefore(header, document.body.firstChild);
-  }
-  
-  var isHome = activePage === 'home';
-  var isRel = activePage === 'relatorio';
-  var isCad = activePage === 'cadastro';
-  var isProd = activePage === 'produtos';
+  var old = document.getElementById('siteHeader');
+  if (old) old.remove();
 
-  header.innerHTML = `
-    <div class="container-fluid p-0 d-flex align-items-center justify-content-between flex-wrap flex-md-nowrap">
-      <a href="index.html" class="d-inline-flex align-items-center text-decoration-none">
-        <img src="logohidrog.png" alt="Hidro G" style="height:50px;">
-      </a>
-      <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#headerNav" aria-controls="headerNav" aria-expanded="false" aria-label="Toggle navigation">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-      <div class="collapse navbar-collapse justify-content-end" id="headerNav">
-        <nav class="d-flex flex-column flex-md-row gap-2 ms-auto align-items-md-center">
-          <a class="btn ${isHome ? 'btn-soft-primary' : 'btn-soft-secondary'} btn-sm" href="index.html"><i class="fa-solid fa-house fa-fw"></i> Menu</a>
-          <a class="btn ${isRel ? 'btn-soft-primary' : 'btn-soft-secondary'} btn-sm" href="relatorio.html"><i class="fa-solid fa-table-list fa-fw"></i> Relatorio</a>
-          <a class="btn ${isCad ? 'btn-soft-primary' : 'btn-soft-secondary'} btn-sm" href="cadastro.html" id="navNovoBtn"><i class="fa-solid fa-plus fa-fw"></i> Novo</a>
-          <a class="btn ${isProd ? 'btn-soft-primary' : 'btn-soft-secondary'} btn-sm" href="produtos.html"><i class="fa-solid fa-box-open fa-fw"></i> Produtos</a>
-          <button class="btn btn-sm btn-soft-danger" onclick="logout()"><i class="fa-solid fa-right-from-bracket fa-fw"></i> Sair</button>
-        </nav>
-      </div>
-    </div>
-  `;
+  var items = [
+    { key: 'home',      href: 'index.html',     icon: 'fa-house',       label: 'Início' },
+    { key: 'cadastro',  href: 'cadastro.html',  icon: 'fa-plus',        label: 'Novo orçamento', short: 'Novo', id: 'navNovoBtn' },
+    { key: 'relatorio', href: 'relatorio.html', icon: 'fa-table-list',  label: 'Relatório' },
+    { key: 'produtos',  href: 'produtos.html',  icon: 'fa-box-open',    label: 'Produtos' }
+  ];
+
+  var collapsed = false;
+  try { collapsed = localStorage.getItem('sbCollapsed') === '1'; } catch (e) {}
+  document.body.classList.add('has-sidebar');
+  document.body.classList.toggle('sb-collapsed', collapsed);
+
+  var links = items.map(function (it) {
+    var active = it.key === activePage;
+    return '<a class="sb-link' + (active ? ' active' : '') + '" href="' + it.href + '"' +
+      (it.id ? ' id="' + it.id + '"' : '') +
+      (active ? ' aria-current="page"' : '') +
+      ' data-label="' + it.label + '">' +
+      '<i class="fa-solid ' + it.icon + ' fa-fw"></i>' +
+      '<span class="sb-text">' + it.label + '</span>' +
+      '<span class="sb-short">' + (it.short || it.label) + '</span></a>';
+  }).join('');
+
+  var nav = document.createElement('aside');
+  nav.id = 'siteHeader';
+  nav.className = 'sidebar no-print';
+  nav.setAttribute('aria-label', 'Menu principal');
+  nav.innerHTML =
+    '<div class="sb-top">' +
+      '<a href="index.html" class="sb-brand" aria-label="Hidro G - Início">' +
+        '<img src="logohidrog.png" alt="Hidro G" class="sb-logo-full">' +
+        '<img src="icon-192.png" alt="Hidro G" class="sb-logo-mini">' +
+      '</a>' +
+      '<button type="button" class="sb-toggle" id="sbToggle" aria-label="Recolher menu" title="Recolher menu">' +
+        '<i class="fa-solid fa-angles-left"></i></button>' +
+    '</div>' +
+    '<nav class="sb-nav">' + links + '</nav>' +
+    '<div class="sb-bottom">' +
+      '<button type="button" class="sb-link sb-logout" onclick="logout()" data-label="Sair">' +
+        '<i class="fa-solid fa-right-from-bracket fa-fw"></i><span class="sb-text">Sair</span><span class="sb-short">Sair</span></button>' +
+    '</div>';
+  document.body.insertBefore(nav, document.body.firstChild);
+
+  var btn = nav.querySelector('#sbToggle');
+  function syncToggle() {
+    var c = document.body.classList.contains('sb-collapsed');
+    btn.setAttribute('aria-label', c ? 'Expandir menu' : 'Recolher menu');
+    btn.title = c ? 'Expandir menu' : 'Recolher menu';
+  }
+  syncToggle();
+  btn.addEventListener('click', function () {
+    var c = document.body.classList.toggle('sb-collapsed');
+    try { localStorage.setItem('sbCollapsed', c ? '1' : '0'); } catch (e) {}
+    syncToggle();
+  });
+  // Ativa as transições só depois do primeiro desenho (evita animação ao carregar)
+  requestAnimationFrame(function () { requestAnimationFrame(function () {
+    document.body.classList.add('sb-ready');
+  }); });
 }
 
 /* ── Integração com WhatsApp ───────────────────────────── */
