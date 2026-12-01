@@ -97,19 +97,24 @@
   <div class="row mb-3">
     <div class="col-md-7">
       <div class="logo-container position-relative d-inline-block">
-        <img src="orcamento.png" alt="Logo Hidro G" class="img-fluid" style="max-height:110px;" id="logoImg">
-        <div class="logo-actions mt-1 no-print">
+        <div class="discreet-actions no-print">
           <input type="file" id="logoUploadInput" accept="image/*" class="d-none">
-          <button type="button" class="btn btn-sm btn-soft-secondary py-1 px-2" style="font-size: var(--text-xs);" onclick="document.getElementById('logoUploadInput').click()">
-            <i class="fa-solid fa-image me-1"></i> Alterar Logo
+          <button type="button" class="btn-discreet" title="Alterar logo" onclick="document.getElementById('logoUploadInput').click()">
+            <i class="fa-solid fa-image"></i> Alterar logo
           </button>
-          <button type="button" id="btnResetLogo" class="btn btn-sm btn-soft-danger py-1 px-2 d-none" style="font-size: var(--text-xs);" onclick="restaurarLogoPadrao()">
-            <i class="fa-solid fa-trash me-1"></i> Restaurar
+          <button type="button" id="btnResetLogo" class="btn-discreet btn-discreet-danger d-none" title="Restaurar logo padrão" onclick="restaurarLogoPadrao()">
+            <i class="fa-solid fa-rotate-left"></i> Restaurar
           </button>
         </div>
+        <img src="orcamento.png" alt="Logo Hidro G" class="img-fluid" style="max-height:110px;" id="logoImg">
       </div>
     </div>
     <div class="col-md-5 text-md-end">
+      <div class="discreet-actions justify-content-md-end no-print">
+        <button type="button" class="btn-discreet" title="Editar dados da empresa" onclick="abrirEditorEmpresa()">
+          <i class="fa-solid fa-pen-to-square"></i> Editar
+        </button>
+      </div>
       <p class="brand fw-bold mb-0" id="empresaNome" style="font-size: var(--text-base);">HIDRO G BOMBAS SUBMERSAS LTDA.</p>
       <small class="text-muted lh-lg d-block" id="empresaInfo" style="font-size: var(--text-xs);">
         CNPJ: 12.835.772/0001-22<br>
@@ -117,9 +122,6 @@
         Sao Jose do Rio Preto - SP<br>
         (17) 3216-5760 - (17) 98132-4900
       </small>
-      <button type="button" class="btn btn-sm btn-soft-secondary py-1 px-2 mt-1 no-print" style="font-size: var(--text-xs);" onclick="abrirEditorEmpresa()">
-        <i class="fa-solid fa-pen-to-square me-1"></i> Editar dados da empresa
-      </button>
     </div>
   </div>
 

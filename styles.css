@@ -1012,3 +1012,30 @@ body {
 
 
 
+
+/* ── Ações discretas (logo / dados da empresa) ─────────── */
+.discreet-actions {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 4px;
+  min-height: 20px;
+}
+.btn-discreet {
+  border: 0;
+  background: transparent;
+  color: var(--bs-secondary-color, #6c757d);
+  font-size: 11px;
+  line-height: 1;
+  padding: 3px 6px;
+  border-radius: 4px;
+  opacity: .35;
+  cursor: pointer;
+  transition: opacity .15s, background-color .15s;
+}
+.btn-discreet i { font-size: 10px; margin-right: 2px; }
+.logo-container:hover .btn-discreet,
+.col-md-5:hover > .discreet-actions .btn-discreet,
+.btn-discreet:focus-visible { opacity: .8; }
+.btn-discreet:hover { opacity: 1 !important; background: rgba(0,0,0,.05); }
+.btn-discreet-danger:hover { color: #dc3545; }
+@media (hover: none) { .btn-discreet { opacity: .6; } }
