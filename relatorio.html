@@ -7,7 +7,7 @@
   <link rel="shortcut icon" type="image/x-icon" href="favicon.ico">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=25">
+  <link rel="stylesheet" href="styles.css?v=26">
   <link rel="manifest" href="manifest.json?v=14">
   <meta name="theme-color" content="#ffffff">
   <meta name="mobile-web-app-capable" content="yes">
@@ -80,13 +80,20 @@
         </div>
       </div>
 
-      <!-- Tabela de Orçamentos -->
-      <div id="secOrcamentosHeader" class="px-4 py-2 border-bottom d-flex align-items-center justify-content-between" style="background:#f8fafc">
-        <span class="fw-bold text-primary" style="font-size: var(--text-sm);">
-          <i class="fa-regular fa-file-lines me-1"></i> Orçamentos
-        </span>
-        <span class="badge bg-primary text-white rounded-pill" id="badgeOrcamentosCount">0</span>
+      <!-- Abas -->
+      <div class="rel-tabs no-print" role="tablist" aria-label="Tipo de documento">
+        <button type="button" class="rel-tab active" role="tab" aria-selected="true" data-tab="orc" id="tabOrc">
+          <i class="fa-regular fa-file-lines"></i> Orçamentos
+          <span class="rel-tab-count" id="badgeOrcamentosCount">0</span>
+        </button>
+        <button type="button" class="rel-tab rel-tab-ped" role="tab" aria-selected="false" data-tab="ped" id="tabPed">
+          <i class="fa-solid fa-cart-shopping"></i> Pedidos <span class="d-none d-sm-inline">(Aprovados / Pagos)</span>
+          <span class="rel-tab-count" id="badgePedidosCount">0</span>
+        </button>
       </div>
+
+      <!-- Aba Orçamentos -->
+      <div class="rel-pane" id="paneOrc" role="tabpanel" aria-labelledby="tabOrc">
       <div class="table-responsive dashboard-table-container" id="divOrcamentosTable">
         <table class="table mb-0" style="min-width: 850px;">
           <thead>
@@ -119,13 +126,10 @@
         </nav>
       </div>
 
-      <!-- Tabela de Pedidos -->
-      <div id="secPedidosHeader" class="px-4 py-2 border-top border-bottom d-flex align-items-center justify-content-between" style="background:#f8fafc">
-        <span class="fw-bold text-success" style="font-size: var(--text-sm);">
-          <i class="fa-solid fa-cart-shopping me-1"></i> Pedidos (Aprovados / Pagos)
-        </span>
-        <span class="badge bg-success text-white rounded-pill" id="badgePedidosCount">0</span>
       </div>
+
+      <!-- Aba Pedidos -->
+      <div class="rel-pane d-none" id="panePed" role="tabpanel" aria-labelledby="tabPed">
       <div class="table-responsive dashboard-table-container" id="divPedidosTable">
         <table class="table mb-0" style="min-width: 850px;">
           <thead>
@@ -157,6 +161,7 @@
           <ul class="pagination pagination-sm mb-0" id="pgPedidosPages"></ul>
         </nav>
       </div>
+      </div>
 
     </div>
   </div>
@@ -165,6 +170,7 @@
 
 
 <style>
+@media print { .rel-pane.d-none { display: block !important; } }
 .btn-filter {
   border-radius: 999px; font-size: var(--text-xs); padding: 4px 14px;
   background:transparent; border:1px solid var(--border); color:var(--text-muted);
@@ -370,6 +376,25 @@ function renderPaginationBar(totalItems, currentPage, containerPagesId, containe
   });
 }
 
+/* ── Abas Orçamentos / Pedidos ── */
+var relTab = 'orc';
+try { if (localStorage.getItem('relTab') === 'ped') relTab = 'ped'; } catch (e) {}
+function setRelTab(tab, remember) {
+  relTab = tab;
+  if (remember !== false) { try { localStorage.setItem('relTab', tab); } catch (e) {} }
+  document.querySelectorAll('.rel-tab').forEach(function (b) {
+    var on = b.dataset.tab === tab;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  document.getElementById('paneOrc').classList.toggle('d-none', tab !== 'orc');
+  document.getElementById('panePed').classList.toggle('d-none', tab !== 'ped');
+}
+document.querySelectorAll('.rel-tab').forEach(function (b) {
+  b.addEventListener('click', function () { setRelTab(b.dataset.tab); });
+});
+setRelTab(relTab, false);
+
 function renderTable(resetPage) {
   if (resetPage === undefined) resetPage = true;
   if (resetPage) {
@@ -431,22 +456,10 @@ function renderTable(resetPage) {
   var startPed = (pagePedidos - 1) * PAGE_SIZE;
   var slicedPedidos = listPedidos.slice(startPed, startPed + PAGE_SIZE);
 
-  if (totalOrcamentos === 0 && activeFilter !== 'all') {
-    document.getElementById('secOrcamentosHeader').classList.add('d-none');
-    document.getElementById('divOrcamentosTable').classList.add('d-none');
-    document.getElementById('pgOrcamentosBar').classList.add('d-none');
-  } else {
-    document.getElementById('secOrcamentosHeader').classList.remove('d-none');
-    document.getElementById('divOrcamentosTable').classList.remove('d-none');
-  }
-
-  if (totalPedidos === 0 && activeFilter !== 'all') {
-    document.getElementById('secPedidosHeader').classList.add('d-none');
-    document.getElementById('divPedidosTable').classList.add('d-none');
-    document.getElementById('pgPedidosBar').classList.add('d-none');
-  } else {
-    document.getElementById('secPedidosHeader').classList.remove('d-none');
-    document.getElementById('divPedidosTable').classList.remove('d-none');
+  // Se a aba atual ficou vazia com o filtro e a outra tem resultados, troca de aba
+  if (activeFilter !== 'all') {
+    if (relTab === 'orc' && totalOrcamentos === 0 && totalPedidos > 0) setRelTab('ped', false);
+    else if (relTab === 'ped' && totalPedidos === 0 && totalOrcamentos > 0) setRelTab('orc', false);
   }
 
   var tbodyOrcamentos = document.getElementById('tbodyOrcamentos');
