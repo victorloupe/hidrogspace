@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hidrog-space-v13';
+const CACHE_NAME = 'hidrog-space-v14';
 const ASSETS = [
   './',
   './index.html',
@@ -6,13 +6,13 @@ const ASSETS = [
   './relatorio.html',
   './produtos.html',
   './login.html',
-  './styles.css?v=13',
-  './utils.js?v=13',
+  './styles.css?v=14',
+  './utils.js?v=14',
   './favicon.ico',
   './logohidrog.png',
-  './icon-192.png?v=13',
-  './icon-512.png?v=13',
-  './manifest.json?v=13'
+  './icon-192.png?v=14',
+  './icon-512.png?v=14',
+  './manifest.json?v=14'
 ];
 
 // Instalação: cria o cache e guarda os recursos estáticos

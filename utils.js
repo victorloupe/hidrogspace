@@ -634,6 +634,142 @@ function showToast(msg, type) {
   }, 3000);
 }
 
+/* ── Dados da Empresa (cabecalho do orcamento) ───────── */
+var EMPRESA_PADRAO = {
+  nome:      'HIDRO G BOMBAS SUBMERSAS LTDA.',
+  cnpj:      '12.835.772/0001-22',
+  endereco:  'Rua Feres Bucater 1461 - Jd. Sao Marco',
+  cidade:    'Sao Jose do Rio Preto - SP',
+  telefone1: '(17) 3216-5760',
+  telefone2: '(17) 98132-4900'
+};
+
+function getEmpresa() {
+  var dados = {};
+  try { dados = JSON.parse(localStorage.getItem('empresaDados') || '{}') || {}; } catch(e) { dados = {}; }
+  var out = {};
+  Object.keys(EMPRESA_PADRAO).forEach(function(k) {
+    out[k] = (dados[k] != null && String(dados[k]).trim() !== '') ? String(dados[k]) : EMPRESA_PADRAO[k];
+  });
+  return out;
+}
+
+function empresaTelefones(emp, sep) {
+  emp = emp || getEmpresa();
+  return [emp.telefone1, emp.telefone2].filter(Boolean).join(sep || ' - ');
+}
+
+function _escHtml(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+
+/* Atualiza o cabecalho exibido na tela (cadastro.html) */
+function renderEmpresaHeader() {
+  var emp = getEmpresa();
+  var nomeEl = document.getElementById('empresaNome');
+  var infoEl = document.getElementById('empresaInfo');
+  if (nomeEl) nomeEl.textContent = emp.nome;
+  if (infoEl) {
+    infoEl.innerHTML = [
+      emp.cnpj ? 'CNPJ: ' + _escHtml(emp.cnpj) : '',
+      _escHtml(emp.endereco),
+      _escHtml(emp.cidade),
+      _escHtml(empresaTelefones(emp))
+    ].filter(Boolean).join('<br>');
+  }
+}
+
+/* Busca os dados salvos no Supabase (tabela "settings"), se existir.
+   Se a tabela nao existir, continua usando o que esta salvo no navegador. */
+async function carregarEmpresaRemoto() {
+  try {
+    if (typeof supabase === 'undefined') return;
+    var res = await getSupa().from('settings').select('value').eq('key', 'empresa').maybeSingle();
+    if (!res.error && res.data && res.data.value) {
+      localStorage.setItem('empresaDados', JSON.stringify(res.data.value));
+      renderEmpresaHeader();
+    }
+  } catch(e) {}
+}
+
+async function salvarEmpresa(dados) {
+  try { localStorage.setItem('empresaDados', JSON.stringify(dados)); } catch(e) {}
+  var remotoOk = false;
+  try {
+    if (typeof supabase !== 'undefined') {
+      var res = await getSupa().from('settings').upsert({ key: 'empresa', value: dados }, { onConflict: 'key' });
+      remotoOk = !res.error;
+      if (res.error) console.warn('Dados da empresa salvos apenas neste navegador:', res.error.message);
+    }
+  } catch(e) {}
+  renderEmpresaHeader();
+  return remotoOk;
+}
+
+function abrirEditorEmpresa() {
+  var emp = getEmpresa();
+  var campos = [
+    ['nome',      'Razão Social'],
+    ['cnpj',      'CNPJ'],
+    ['endereco',  'Endereço (rua, número, bairro)'],
+    ['cidade',    'Cidade - UF'],
+    ['telefone1', 'Telefone'],
+    ['telefone2', 'Celular / WhatsApp']
+  ];
+
+  var overlay = document.createElement('div');
+  overlay.className = 'custom-modal';
+  overlay.style.zIndex = '9999';
+  var box = document.createElement('div');
+  box.className = 'custom-modal-box';
+  box.style.maxWidth = '480px';
+  box.style.textAlign = 'left';
+
+  box.innerHTML =
+    '<h6 style="font-weight:700;margin-bottom:4px;color:var(--text);"><i class="fa-solid fa-building me-2" style="color:var(--brand,#0ea5e9);"></i>Dados da Empresa</h6>' +
+    '<p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:14px;">Aparecem no cabeçalho e rodapé dos orçamentos, pedidos, recibos e na mensagem do WhatsApp.</p>' +
+    campos.map(function(c) {
+      return '<div class="mb-2"><label class="form-label mb-1" style="font-size:0.78rem;">' + c[1] + '</label>' +
+        '<input class="form-control form-control-sm" data-campo="' + c[0] + '" value="' + _escHtml(emp[c[0]]) + '"></div>';
+    }).join('') +
+    '<div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;">' +
+      '<button class="btn btn-soft-danger py-2" data-acao="padrao" style="border-radius:8px;" title="Voltar aos dados originais"><i class="fa-solid fa-rotate-left"></i></button>' +
+      '<button class="btn btn-soft-secondary flex-fill py-2" data-acao="cancelar" style="border-radius:8px;">Cancelar</button>' +
+      '<button class="btn btn-brand flex-fill py-2" data-acao="salvar" style="border-radius:8px;">Salvar</button>' +
+    '</div>';
+
+  overlay.appendChild(box);
+  document.body.appendChild(overlay);
+  overlay.offsetHeight;
+  overlay.classList.add('show');
+
+  function fechar() {
+    overlay.classList.remove('show');
+    setTimeout(function() { overlay.remove(); }, 250);
+  }
+
+  box.querySelector('[data-acao="cancelar"]').addEventListener('click', fechar);
+  box.querySelector('[data-acao="padrao"]').addEventListener('click', function() {
+    campos.forEach(function(c) { box.querySelector('[data-campo="' + c[0] + '"]').value = EMPRESA_PADRAO[c[0]]; });
+  });
+  box.querySelector('[data-acao="salvar"]').addEventListener('click', async function() {
+    var btn = this;
+    var dados = {};
+    campos.forEach(function(c) { dados[c[0]] = box.querySelector('[data-campo="' + c[0] + '"]').value.trim(); });
+    btn.disabled = true;
+    var remotoOk = await salvarEmpresa(dados);
+    fechar();
+    showToast(remotoOk ? 'Dados da empresa atualizados!' : 'Dados da empresa salvos neste navegador.', 'success');
+  });
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  renderEmpresaHeader();
+  carregarEmpresaRemoto();
+});
+
 /* ── Carregamento de Logo Customizada ────────────────── */
 document.addEventListener('DOMContentLoaded', function() {
   var logoImg = document.getElementById('logoImg');
@@ -724,12 +860,13 @@ async function gerarPDF(b, download) {
   }
 
   doc.setFontSize(12).setFont(undefined, 'bold').setTextColor(14, 165, 233);
-  doc.text('HIDRO G BOMBAS SUBMERSAS LTDA.', MR, y + 4, { align: 'right' });
+  var emp = getEmpresa();
+  doc.text(emp.nome, MR, y + 4, { align: 'right' });
   doc.setFontSize(8.5).setFont(undefined, 'normal').setTextColor(80, 80, 80);
-  doc.text('CNPJ: 12.835.772/0001-22',                 MR, y + 9.5, { align: 'right' });
-  doc.text('Rua Feres Bucater 1461 - Jd. Sao Marco',   MR, y + 14.5, { align: 'right' });
-  doc.text('Sao Jose do Rio Preto - SP',                MR, y + 19.5, { align: 'right' });
-  doc.text('Tel: (17) 3216-5760  -  (17) 98132-4900',  MR, y + 24.5, { align: 'right' });
+  doc.text(emp.cnpj ? 'CNPJ: ' + emp.cnpj : '',        MR, y + 9.5, { align: 'right' });
+  doc.text(emp.endereco,                               MR, y + 14.5, { align: 'right' });
+  doc.text(emp.cidade,                                 MR, y + 19.5, { align: 'right' });
+  doc.text('Tel: ' + empresaTelefones(emp, '  -  '),   MR, y + 24.5, { align: 'right' });
   
   // Calcula a posição da linha separadora dinamicamente com base nas alturas da logo e texto
   var textBottom = y + 24.5;
@@ -951,7 +1088,7 @@ async function gerarPDF(b, download) {
     doc.setDrawColor(14, 165, 233).setLineWidth(0.5).line(ML, PH - 14, MR, PH - 14);
     doc.setFontSize(7).setFont(undefined, 'normal').setTextColor(120, 120, 120);
     doc.text(
-      'HIDRO G BOMBAS SUBMERSAS LTDA.   -   CNPJ: 12.835.772/0001-22   -   Tel: (17) 3216-5760',
+      [getEmpresa().nome, getEmpresa().cnpj ? 'CNPJ: ' + getEmpresa().cnpj : '', getEmpresa().telefone1 ? 'Tel: ' + getEmpresa().telefone1 : ''].filter(Boolean).join('   -   '),
       PW / 2, PH - 9, { align: 'center' }
     );
     if (totalPaginas > 1) {
@@ -1058,12 +1195,13 @@ async function gerarReciboPDF(b, download) {
   }
 
   doc.setFontSize(12).setFont(undefined, 'bold').setTextColor(14, 165, 233);
-  doc.text('HIDRO G BOMBAS SUBMERSAS LTDA.', MR, y + 4, { align: 'right' });
+  var emp = getEmpresa();
+  doc.text(emp.nome, MR, y + 4, { align: 'right' });
   doc.setFontSize(8.5).setFont(undefined, 'normal').setTextColor(80, 80, 80);
-  doc.text('CNPJ: 12.835.772/0001-22',                 MR, y + 9.5, { align: 'right' });
-  doc.text('Rua Feres Bucater 1461 - Jd. Sao Marco',   MR, y + 14.5, { align: 'right' });
-  doc.text('Sao Jose do Rio Preto - SP',                MR, y + 19.5, { align: 'right' });
-  doc.text('Tel: (17) 3216-5760  -  (17) 98132-4900',  MR, y + 24.5, { align: 'right' });
+  doc.text(emp.cnpj ? 'CNPJ: ' + emp.cnpj : '',        MR, y + 9.5, { align: 'right' });
+  doc.text(emp.endereco,                               MR, y + 14.5, { align: 'right' });
+  doc.text(emp.cidade,                                 MR, y + 19.5, { align: 'right' });
+  doc.text('Tel: ' + empresaTelefones(emp, '  -  '),   MR, y + 24.5, { align: 'right' });
   
   var textBottom = y + 24.5;
   var logoBottom = logoData ? (y + logoHeight) : y;
@@ -1190,7 +1328,7 @@ async function gerarReciboPDF(b, download) {
   doc.setDrawColor(180, 180, 180).setLineWidth(0.3).line(PW / 2 - 40, y, PW / 2 + 40, y);
   y += 4;
   doc.setFontSize(8.5).setFont(undefined, 'bold').setTextColor(40, 40, 40);
-  doc.text('HIDRO G BOMBAS SUBMERSAS LTDA.', PW / 2, y, { align: 'center' });
+  doc.text(getEmpresa().nome, PW / 2, y, { align: 'center' });
   doc.setFontSize(7.5).setFont(undefined, 'normal').setTextColor(100, 100, 100);
   doc.text('Emissor do Recibo', PW / 2, y + 4.5, { align: 'center' });
 
@@ -1198,7 +1336,7 @@ async function gerarReciboPDF(b, download) {
   doc.setDrawColor(14, 165, 233).setLineWidth(0.5).line(ML, PH - 14, MR, PH - 14);
   doc.setFontSize(7).setFont(undefined, 'normal').setTextColor(120, 120, 120);
   doc.text(
-    'HIDRO G BOMBAS SUBMERSAS LTDA.   -   CNPJ: 12.835.772/0001-22   -   Tel: (17) 3216-5760',
+    [getEmpresa().nome, getEmpresa().cnpj ? 'CNPJ: ' + getEmpresa().cnpj : '', getEmpresa().telefone1 ? 'Tel: ' + getEmpresa().telefone1 : ''].filter(Boolean).join('   -   '),
     PW / 2, PH - 9, { align: 'center' }
   );
 
@@ -1399,7 +1537,11 @@ function gerarTextoWhatsApp(b) {
 
   lines.push('');
   lines.push('Ficamos à disposição para qualquer dúvida!');
-  lines.push('📞 Tel: (17) 3216-5760 | WhatsApp: (17) 98132-4900');
+  var empW = getEmpresa();
+  var contatos = [];
+  if (empW.telefone1) contatos.push('Tel: ' + empW.telefone1);
+  if (empW.telefone2) contatos.push('WhatsApp: ' + empW.telefone2);
+  if (contatos.length) lines.push('📞 ' + contatos.join(' | '));
 
   return lines.join('\n');
 }

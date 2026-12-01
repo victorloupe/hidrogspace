@@ -61,3 +61,17 @@ drop trigger if exists products_updated_at on products;
 create trigger products_updated_at
   before update on products
   for each row execute function set_updated_at();
+
+-- Configurações gerais (ex.: dados da empresa exibidos no orçamento)
+create table if not exists settings (
+  key        text primary key,
+  value      jsonb default '{}',
+  updated_at timestamptz default now()
+);
+
+alter table settings enable row level security;
+
+drop policy if exists "acesso_autenticado" on settings;
+
+create policy "acesso_autenticado" on settings
+  for all using (auth.uid() is not null) with check (auth.uid() is not null);
