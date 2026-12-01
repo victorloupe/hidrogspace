@@ -1133,6 +1133,30 @@ body {
   .wrap { max-width: none; padding: 24px clamp(16px, 2.5vw, 36px) 80px; }
 }
 
+/* ══ PÁGINAS QUE OCUPAM A TELA INTEIRA (Relatório / Produtos) ══
+   A página não rola; só a lista dentro do card rola, com o cabeçalho fixo. */
+@media screen and (min-width: 769px) and (min-height: 640px) {
+  html:has(body.page-fit) { overflow: hidden; scrollbar-gutter: auto; }
+  body.page-fit { height: 100vh; height: 100dvh; overflow: hidden; }
+  body.page-fit .wrap {
+    height: 100vh; height: 100dvh;
+    display: flex; flex-direction: column;
+    padding-bottom: 20px;
+  }
+  body.page-fit .wrap > * { flex-shrink: 0; }
+  body.page-fit .wrap > .card { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+  body.page-fit .wrap > .card > .card-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  body.page-fit .card-body > *, body.page-fit .rel-pane > * { flex-shrink: 0; }
+  body.page-fit .rel-pane:not(.d-none) { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  body.page-fit .dashboard-table-container {
+    flex: 1 1 auto !important; min-height: 0; overflow: auto;
+  }
+  body.page-fit .dashboard-table-container thead th {
+    position: sticky; top: 0; z-index: 2;
+    box-shadow: inset 0 -1px 0 #e2e8f0;
+  }
+}
+
 /* ══ RESUMO DO RELATÓRIO (cards de filtro) ══════════════ */
 .kpi-strip {
   display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px;
