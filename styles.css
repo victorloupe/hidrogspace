@@ -1053,15 +1053,18 @@ body.sb-ready { transition: padding-left .3s var(--ease-out); }
   margin-bottom: 22px; min-height: 52px;
 }
 .sb-brand {
-  display: flex; align-items: center; justify-content: center;
-  background: #fff; border-radius: 12px;
-  height: 52px; padding: 4px 12px;
-  box-shadow: 0 4px 12px rgba(8,47,73,.25);
+  display: flex; align-items: center; justify-content: flex-start;
+  height: 52px; padding: 0 6px;
   flex-shrink: 0;
+  border-radius: 10px;
+  transition: opacity .15s;
 }
-.sb-logo-full { height: 42px; width: auto; }
-.sb-logo-mini { height: 40px; width: 40px; display: none; }
-.sb-collapsed .sb-brand { width: 52px; padding: 4px; }
+.sb-brand:hover { opacity: .85; }
+/* Logo em branco direto sobre o azul (sem cartão) */
+.sb-brand img { filter: brightness(0) invert(1); }
+.sb-logo-full { height: 46px; width: auto; }
+.sb-logo-mini { height: 48px; width: 26px; object-fit: cover; object-position: 100% 50%; display: none; }
+.sb-collapsed .sb-brand { width: 52px; padding: 0; justify-content: center; }
 .sb-collapsed .sb-logo-full { display: none; }
 .sb-collapsed .sb-logo-mini { display: block; }
 

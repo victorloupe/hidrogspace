@@ -1488,7 +1488,7 @@ function injectNavbar(activePage) {
     '<div class="sb-top">' +
       '<a href="index.html" class="sb-brand" aria-label="Hidro G - Início">' +
         '<img src="logohidrog.png" alt="Hidro G" class="sb-logo-full">' +
-        '<img src="icon-192.png" alt="Hidro G" class="sb-logo-mini">' +
+        '<img src="logohidrog.png" alt="Hidro G" class="sb-logo-mini">' +
       '</a>' +
       '<button type="button" class="sb-toggle" id="sbToggle" aria-label="Recolher menu" title="Recolher menu">' +
         '<i class="fa-solid fa-angles-left"></i></button>' +
