@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hidrog-space-v24';
+const CACHE_NAME = 'hidrog-space-v25';
 const ASSETS = [
   './',
   './index.html',
@@ -6,7 +6,7 @@ const ASSETS = [
   './relatorio.html',
   './produtos.html',
   './login.html',
-  './styles.css?v=24',
+  './styles.css?v=25',
   './utils.js?v=18',
   './favicon.ico',
   './logohidrog.png',

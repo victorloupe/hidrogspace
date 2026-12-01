@@ -1005,6 +1005,8 @@ body {
 /* Sem espaço ao lado do card: etiquetas penduradas na linha do cabeçalho.
    Espaço livre = largura da tela - menu lateral - card (até 1200px). */
 @media (max-width: 1559px) {
+  /* espaço para as etiquetas não ficarem em cima da logo */
+  #empresaRow { padding-top: 18px; }
   .side-tabs { top: -16px; flex-direction: row; }
   .side-tabs-left  { right: auto; left: 12px; }
   .side-tabs-right { left: auto; right: 12px; }
