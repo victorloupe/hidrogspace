@@ -1490,9 +1490,9 @@ function injectNavbar(activePage) {
         '<img src="logohidrog.png" alt="Hidro G" class="sb-logo-full">' +
         '<img src="logohidrog.png" alt="Hidro G" class="sb-logo-mini">' +
       '</a>' +
-      '<button type="button" class="sb-toggle" id="sbToggle" aria-label="Recolher menu" title="Recolher menu">' +
-        '<i class="fa-solid fa-angles-left"></i></button>' +
     '</div>' +
+    '<button type="button" class="sb-toggle" id="sbToggle" aria-label="Recolher menu" title="Recolher menu">' +
+      '<i class="fa-solid fa-chevron-left"></i></button>' +
     '<nav class="sb-nav">' + links + '</nav>' +
     '<div class="sb-bottom">' +
       '<button type="button" class="sb-link sb-logout" onclick="logout()" data-label="Sair">' +
